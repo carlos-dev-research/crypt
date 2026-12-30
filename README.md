@@ -31,7 +31,7 @@ crypt decrypt photos.zip.encrypted   # restores the photos folder
 - Files are processed in memory, so expect to need about 5 times the file size in RAM.
 - Files made with [pycrypt](https://github.com/carlos-dev-research/pycrypt) can be opened, and the other way round.
 
-See the [command reference](CLI.md) for every command, option and error, with examples.
+See [CLI.md](CLI.md) for all commands.
 
 ## Build
 

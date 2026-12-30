@@ -58,7 +58,7 @@ Do not change this: existing files would become unreadable.
 AGENTS.md                 this file
 CLAUDE.md                 imports AGENTS.md, holds no content of its own
 README.md                 short public description
-CLI.md                    user guide for every command, option and error message
+CLI.md                    short user guide: one simple example per command
 Cargo.toml                package manifest, version number, release settings
 Cargo.lock                exact dependency versions, written by cargo, committed
 .cargo/config.toml        linker settings for the Linux targets
@@ -86,7 +86,8 @@ target/                   build output, ignored by git
 - File paths are OsString or Path, never assumed to be valid UTF-8.
 - Results go to stdout, errors to stderr. Exit code 0 is success, 2 is an error.
 - Every command needs a test in tests/cli.rs.
-- When a command, option or message changes, update CLI.md and the help text.
+- When a command or option changes, update the help text and CLI.md. Keep CLI.md
+  short: one example per command, no sample output.
 
 ## Dependencies
 
