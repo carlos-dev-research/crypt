@@ -10,13 +10,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# release file name | Rust target
+# folder in release/ | Rust target
 PLATFORMS="
-crypt-windows_x86.exe|x86_64-pc-windows-gnu
-crypt-macos_x86|x86_64-apple-darwin
-crypt-macos_arm64|aarch64-apple-darwin
-crypt-linux_arm64|aarch64-unknown-linux-musl
-crypt-linux_x86|x86_64-unknown-linux-musl
+windows_x86|x86_64-pc-windows-gnu
+macos_x86|x86_64-apple-darwin
+macos_arm64|aarch64-apple-darwin
+linux_arm64|aarch64-unknown-linux-musl
+linux_x86|x86_64-unknown-linux-musl
 "
 WINE_IMAGE=crypt-wine-test
 STAGE="$PWD/target/release-stage"
@@ -31,31 +31,37 @@ case "$#:${1-}" in
     *) fail "usage: scripts/release.sh [--full]" ;;
 esac
 
+# Every binary is called crypt, so that is the command people type.
+binary_name() {
+    case $1 in windows_*) echo crypt.exe ;; *) echo crypt ;; esac
+}
+
 # Can this machine run the binary without Docker?
 runs_here() {
     case "$(uname -s)-$(uname -m):$1" in
-        Darwin-arm64:*-macos_arm64) ;;
-        Darwin-*:*-macos_x86) arch -x86_64 /usr/bin/true 2>/dev/null ;; # Rosetta on arm64
-        Linux-aarch64:*-linux_arm64 | Linux-x86_64:*-linux_x86) ;;
-        MINGW*-x86_64:*-windows_x86.exe) ;;
+        Darwin-arm64:macos_arm64) ;;
+        Darwin-*:macos_x86) arch -x86_64 /usr/bin/true 2>/dev/null ;; # Rosetta on arm64
+        Linux-aarch64:linux_arm64 | Linux-x86_64:linux_x86) ;;
+        MINGW*-x86_64:windows_x86) ;;
         *) return 1 ;;
     esac
 }
 
 # Runs a staged binary on its own platform, inside its own scratch folder:
-# execute <file name> [args...]
+# execute <platform> [args...]
 execute() {
     local name=$1
     shift
+    local file="$name/$(binary_name "$name")"
     cd "$STAGE/work/$name"
     if runs_here "$name"; then
-        "$STAGE/$name" "$@"
+        "$STAGE/$file" "$@"
         return
     fi
     case $name in
-        *-linux_arm64) container linux/arm64 arm64v8/alpine:3 "/stage/$name" "$@" ;;
-        *-linux_x86) container linux/amd64 amd64/alpine:3 "/stage/$name" "$@" ;;
-        *-windows_x86.exe) container linux/amd64 "$WINE_IMAGE" wine "/stage/$name" "$@" ;;
+        linux_arm64) container linux/arm64 arm64v8/alpine:3 "/stage/$file" "$@" ;;
+        linux_x86) container linux/amd64 amd64/alpine:3 "/stage/$file" "$@" ;;
+        windows_x86) container linux/amd64 "$WINE_IMAGE" wine "/stage/$file" "$@" ;;
         *) echo "no way to run $name" >&2; return 99 ;;
     esac
 }
@@ -119,9 +125,9 @@ cargo build --locked --release "${build_flags[@]}"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/work"
 for entry in $PLATFORMS; do
-    name=${entry%|*} target=${entry#*|} ext=
-    case $name in *.exe) ext=.exe ;; esac
-    cp "target/$target/release/crypt$ext" "$STAGE/$name"
+    name=${entry%|*} target=${entry#*|}
+    mkdir "$STAGE/$name"
+    cp "target/$target/release/$(binary_name "$name")" "$STAGE/$name/"
 done
 
 echo "==> Testing each binary"
@@ -151,8 +157,8 @@ for i in "${!pids[@]}"; do
 done
 [ "$failed" -eq 0 ] || fail "release/ was not changed"
 
-mkdir -p release
 for name in "${names[@]}"; do
-    mv -f "$STAGE/$name" "release/$name"
+    mkdir -p "release/$name"
+    mv -f "$STAGE/$name/$(binary_name "$name")" "release/$name/"
 done
 echo "==> $VERSION is in release/"

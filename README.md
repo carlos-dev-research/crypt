@@ -4,7 +4,16 @@ Encrypt and decrypt files and folders with a password. One small executable, wit
 
 ## Install
 
-Download the file for your system from [Releases](https://github.com/carlos-dev-research/crypt/releases). On macOS and Linux, make it executable with `chmod +x`.
+Download the archive for your system from [Releases](https://github.com/carlos-dev-research/crypt/releases) and unpack it. Inside is a folder with one program, `crypt` (`crypt.exe` on Windows).
+
+To run it from anywhere, move it to a folder on your `PATH`. For example, on an Apple Silicon Mac:
+
+```sh
+tar -xzf crypt-macos_arm64.tar.gz
+sudo mkdir -p /usr/local/bin
+sudo mv macos_arm64/crypt /usr/local/bin/
+crypt --version
+```
 
 ## Usage
 

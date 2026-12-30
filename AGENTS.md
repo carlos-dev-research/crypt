@@ -112,13 +112,14 @@ scripts/publish.sh                           upload a draft to GitHub Releases
 
 ## Release
 
-Files in release/ and their Rust targets. "x86" means 64-bit (x86_64).
+release/ has one folder per platform. The program is always named crypt, so the
+command is the same everywhere. "x86" means 64-bit (x86_64).
 
-crypt-windows_x86.exe   x86_64-pc-windows-gnu
-crypt-macos_x86         x86_64-apple-darwin
-crypt-macos_arm64       aarch64-apple-darwin
-crypt-linux_arm64       aarch64-unknown-linux-musl
-crypt-linux_x86         x86_64-unknown-linux-musl
+release/windows_x86/crypt.exe   x86_64-pc-windows-gnu
+release/macos_x86/crypt         x86_64-apple-darwin
+release/macos_arm64/crypt       aarch64-apple-darwin
+release/linux_arm64/crypt       aarch64-unknown-linux-musl
+release/linux_x86/crypt         x86_64-unknown-linux-musl
 
 scripts/release.sh works in this order:
 1. Check formatting, lints and tests on this machine.
@@ -138,5 +139,6 @@ Docker context unless DOCKER_CONTEXT is set.
 
 To publish: raise version in Cargo.toml, run cargo check, commit, push, then run
 scripts/publish.sh. It needs a clean, pushed commit and the gh tool logged in. It
-uploads the five binaries and SHA256SUMS as a hidden draft. Making the draft
+uploads one archive per platform folder (.zip for Windows, .tar.gz for the rest)
+and SHA256SUMS as a hidden draft. Making the draft
 public is a separate manual command, which the script prints.

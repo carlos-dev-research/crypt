@@ -19,14 +19,29 @@ commit=$(git rev-parse HEAD)
 [ "$commit" = "$(git rev-parse '@{upstream}')" ] || fail "push your commits first"
 releases=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
 if grep -qxF "$tag" <<< "$releases"; then
-    fail "$tag already exists, raise the version in Cargo.toml"
+    fail "$tag already exists, raise the version in Cargo.toml, or delete it if it is only a draft"
 fi
 
 scripts/release.sh --full
 [ -z "$(git status --porcelain)" ] || fail "the build changed tracked files"
 
-(cd release && shasum -a 256 crypt-*) > target/SHA256SUMS
-gh release create "$tag" release/crypt-* target/SHA256SUMS \
+# GitHub cannot hold folders, so each platform folder becomes one archive.
+# Owner names and macOS metadata are left out of the archives.
+upload="$PWD/target/upload"
+rm -rf "$upload"
+mkdir -p "$upload"
+for folder in release/*/; do
+    platform=$(basename "$folder")
+    if [[ $platform == windows_* ]]; then
+        (cd release && zip -qrX "$upload/crypt-$platform.zip" "$platform")
+    else
+        COPYFILE_DISABLE=1 tar -czf "$upload/crypt-$platform.tar.gz" --no-xattrs \
+            --uid 0 --gid 0 --uname "" --gname "" -C release "$platform"
+    fi
+done
+(cd "$upload" && shasum -a 256 crypt-* > SHA256SUMS)
+
+gh release create "$tag" "$upload"/* \
     --draft --target "$commit" --title "crypt $version" --generate-notes
 
 echo "==> Draft created. Check it on GitHub, then make it public with:"

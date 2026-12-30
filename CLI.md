@@ -28,7 +28,7 @@ Nothing appears on screen while you type the password.
 
 > **If you lose the password, the data cannot be recovered.**
 
-The examples assume the program is named `crypt` and is on your `PATH`. If you downloaded a release file, use its name instead, for example `./crypt-macos_arm64 encrypt notes.txt`.
+The examples assume `crypt` is on your `PATH`, as described in the [README](README.md#install). If it isn't, run it from its folder with `./crypt`, or `.\crypt.exe` on Windows.
 
 ## Commands
 
