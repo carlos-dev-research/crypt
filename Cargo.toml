@@ -1,0 +1,25 @@
+[package]
+name = "crypt"
+version = "0.1.0"
+edition = "2024"
+description = "Encrypt and decrypt files and folders with a password"
+publish = false
+
+# Reasons for each dependency are in AGENTS.md. Versions of base64,
+# getrandom, pbkdf2 and sha2 match the ones fernet uses, to avoid duplicates.
+[dependencies]
+base64 = "0.22"
+fernet = { version = "0.2.2", default-features = false, features = ["rustcrypto"] }
+getrandom = "0.2"
+pbkdf2 = "0.12"
+rpassword = "8"
+sha2 = "0.10"
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+# Key derivation is slow on purpose. Without this, debug builds take seconds.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = true
+strip = true
